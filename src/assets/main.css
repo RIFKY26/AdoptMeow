@@ -1,0 +1,43 @@
+/* ================================== */
+/* == MAIN CSS FILE                  == */
+/* == Import semua file CSS terpisah == */
+/* ================================== */
+
+/* Variables & Reset */
+@import './css/variables.css';
+@import './css/reset.css';
+
+/* Layout */
+@import './css/layout/sidebar.css';
+@import './css/layout/header.css';
+@import './css/layout/main-content.css';
+
+/* Components */
+@import './css/components/buttons.css';
+@import './css/components/cards.css';
+@import './css/components/search-bar.css';
+@import './css/components/forms.css';
+@import './css/components/modal.css';
+@import './css/components/notification.css';
+
+/* Pages */
+@import './css/pages/adopsi.css';
+@import './css/pages/donasi.css';
+@import './css/pages/peringkat.css';
+@import './css/pages/rawat.css';
+@import './css/pages/payment.css';
+@import './css/pages/shelter.css';
+@import './css/pages/lapor.css';
+
+/* Dark Mode */
+@import './css/dark-mode.css';
+
+/* Status memuat / error */
+.state-msg { margin: 0.75rem 0; text-align: center; opacity: 0.8; }
+.state-msg.error { color: #c0392b; opacity: 1; }
+.config-banner { position: fixed; inset: 0 0 auto 0; z-index: 9999; padding: 0.75rem 1rem; background: #fff3cd; color: #664d03; text-align: center; }
+.cat-toolbar { margin-bottom: 1rem; }
+.cat-form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.cat-form input, .cat-form select { padding: 0.5rem; border: 1px solid #ccc; border-radius: 8px; }
+.guide-list { margin-top: 1.5rem; }
+.guide-list article { margin-top: 0.75rem; }

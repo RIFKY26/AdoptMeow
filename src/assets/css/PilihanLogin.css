@@ -1,0 +1,136 @@
+/* =========================================
+   PILIHAN LOGIN VIEW - FULLSCREEN & RESPONSIVE
+   ========================================= */
+
+/* Reset untuk full screen */
+html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    overflow: hidden !important;
+    box-sizing: border-box;
+}
+
+.pilihan-login-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    background-color: #FFC700;
+    background-image: url('../images/background.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden;
+    z-index: 9999;
+}
+
+.login-box {
+    background-color: #ffffff;
+    padding: 50px 40px;             /* Lebih besar untuk tampilan lega */
+    border-radius: 15px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    text-align: center;
+    max-width: 450px;
+    width: 100%;
+}
+
+/* Judul Login */
+.login-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 25px;
+}
+
+/* Ilustrasi kucing */
+.cat-image {
+    width: 200px;
+    height: auto;
+    margin-bottom: 25px;
+}
+
+/* Deskripsi */
+.description {
+    font-size: 15px;
+    color: #666;
+    margin-bottom: 35px;
+    line-height: 1.6;
+}
+
+/* Tombol pilihan login */
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.btn {
+    padding: 15px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    color: #ffffff;
+    width: 100%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.btn-cat-lover,
+.btn-shelter {
+    background-color: #5b9bd5;
+}
+
+.btn-cat-lover:hover,
+.btn-shelter:hover {
+    background-color: #4a8ac5;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+   ========================================= */
+@media (max-width: 120px) {
+    .pilihan-login-container {
+        padding: 20px;
+    }
+
+    .login-box {
+        max-width: 90%;
+        padding: 20px 15px;
+    }
+
+    .cat-image {
+        width: 100px;
+        margin-bottom: 15px;
+    }
+
+    .login-title {
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+
+    .description {
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .btn {
+        font-size: 15px;
+        padding: 10px 12px;
+    }
+}

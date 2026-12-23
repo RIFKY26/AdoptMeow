@@ -1,0 +1,459 @@
+/* ========================================= */
+/* == STYLE KHUSUS HALAMAN PEMBAYARAN DONASI == */
+/* ========================================= */
+
+.payment-container {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 30px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1024px) {
+  .payment-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Campaign Info Card */
+.campaign-info-card {
+  background-color: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 25px;
+  box-shadow: var(--shadow);
+}
+
+.campaign-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.campaign-info-content {
+  padding: 20px;
+}
+
+.campaign-info-content h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 15px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.campaign-shelter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+  padding: 12px;
+  background-color: var(--bg-light);
+  border-radius: 8px;
+}
+
+.shelter-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border-color);
+}
+
+.shelter-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-dark);
+  font-family: 'Poppins', sans-serif;
+}
+
+.shelter-location {
+  font-size: 12px;
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.shelter-location i {
+  font-size: 10px;
+}
+
+.campaign-progress {
+  margin-top: 15px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 8px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.progress-info strong {
+  color: var(--secondary-color);
+  font-weight: 600;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background-color: #e9ecef;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background-color: var(--secondary-color);
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+/* Payment Section */
+.payment-section {
+  background-color: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid var(--bg-light);
+}
+
+.section-header i {
+  color: var(--secondary-color);
+  font-size: 18px;
+}
+
+.section-header h4 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Quick Amount Buttons */
+.quick-amounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.quick-amount-btn {
+  padding: 12px 20px;
+  border: 2px solid var(--border-color);
+  background-color: var(--white);
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Poppins', sans-serif;
+}
+
+.quick-amount-btn:hover {
+  border-color: var(--secondary-color);
+  background-color: var(--blue-light);
+}
+
+.quick-amount-btn.active {
+  border-color: var(--secondary-color);
+  background-color: var(--secondary-color);
+  color: white;
+}
+
+/* Amount Input */
+.amount-input {
+  margin-bottom: 10px;
+}
+
+.amount-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 5px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.amount-hint i {
+  font-size: 11px;
+}
+
+/* Payment Methods */
+.payment-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.payment-method-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  background-color: var(--white);
+}
+
+.payment-method-card:hover {
+  border-color: var(--secondary-color);
+  background-color: var(--blue-light);
+}
+
+.payment-method-card.active {
+  border-color: var(--secondary-color);
+  background-color: var(--blue-light);
+}
+
+.payment-icon {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background-color: var(--bg-light);
+  padding: 5px;
+}
+
+.payment-method-info {
+  flex: 1;
+}
+
+.payment-method-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.payment-method-desc {
+  font-size: 13px;
+  color: var(--text-light);
+  font-family: 'Poppins', sans-serif;
+}
+
+.check-icon {
+  color: var(--secondary-color);
+  font-size: 20px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.payment-method-card.active .check-icon {
+  opacity: 1;
+}
+
+/* Error Message */
+.error-message {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: -10px;
+  margin-bottom: 10px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.input-group input.error {
+  border-color: #ef4444;
+}
+
+/* Payment Button */
+.btn-payment {
+  background-color: var(--yellow-color);
+  color: var(--text-dark);
+  border: none;
+  width: 100%;
+  padding: 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: 'Poppins', sans-serif;
+  transition: all 0.2s ease;
+  margin-top: 10px;
+}
+
+.btn-payment:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.btn-payment:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Summary Card */
+.summary-card {
+  background-color: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 20px;
+}
+
+.summary-card h4 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 20px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.summary-item span:first-child {
+  color: var(--text-light);
+}
+
+.summary-value {
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.amount-value {
+  color: var(--secondary-color);
+  font-size: 16px;
+}
+
+.summary-divider {
+  height: 1px;
+  background-color: var(--border-color);
+  margin: 20px 0;
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 15px;
+  border-top: 2px solid var(--border-color);
+  font-size: 16px;
+  font-weight: 600;
+  font-family: 'Poppins', sans-serif;
+}
+
+.total-amount {
+  color: var(--secondary-color);
+  font-size: 20px;
+}
+
+.security-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 12px;
+  background-color: var(--bg-light);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-light);
+  font-family: 'Poppins', sans-serif;
+}
+
+.security-badge i {
+  color: var(--secondary-color);
+  font-size: 16px;
+}
+
+/* QR Code Section */
+.qr-code-section {
+  margin-top: 20px;
+}
+
+.qr-code-card {
+  background-color: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: var(--shadow);
+}
+
+.qr-code-card h5 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 20px;
+  text-align: center;
+  font-family: 'Poppins', sans-serif;
+}
+
+.qr-code-placeholder {
+  background-color: var(--bg-light);
+  border: 2px dashed var(--border-color);
+  border-radius: 8px;
+  padding: 40px 20px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.qr-code-placeholder i {
+  font-size: 60px;
+  color: var(--text-light);
+  margin-bottom: 10px;
+}
+
+.qr-code-placeholder p {
+  font-size: 13px;
+  color: var(--text-light);
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+.qr-instructions {
+  font-size: 13px;
+  color: var(--text-dark);
+  font-family: 'Poppins', sans-serif;
+}
+
+.qr-instructions p {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.qr-instructions ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.qr-instructions li {
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
