@@ -10,7 +10,7 @@
     <div class="right-panel">
       <div class="login-form-wrapper">
         <h1>Selamat datang kembali,</h1>
-        <p class="subtitle"><span class="action-text">Masuk</span> untuk melanjutkan</p>
+        <p class="subtitle"><span class="action-text">Masuk sebagai Adopter</span> untuk melanjutkan</p>
 
         <form @submit.prevent="handleLogin" class="login-form">
           <!-- Email -->
@@ -60,8 +60,11 @@
             <i class="fa-solid fa-key icon"></i> Lupa Kata Sandi?
           </router-link>
           <p class="register-link">
-            Belum punya akun? <router-link to="/register-user">Daftar</router-link>
+            Belum punya akun? <router-link to="/pilih-daftar">Daftar</router-link>
           </p>
+          <router-link to="/auth" class="forgot-password">
+            <i class="fa-solid fa-arrow-left"></i> Pilih peran masuk lain
+          </router-link>
         </div>
       </div>
     </div>
@@ -98,6 +101,14 @@ async function handleLogin() {
   isLoading.value = true
   try {
     await auth.login(formData.value.email, formData.value.password)
+    if (auth.isAdmin) {
+      router.push('/admin')
+      return
+    }
+    if (auth.isPendingShelter || auth.isRejectedShelter) {
+      router.push('/shelter-menunggu')
+      return
+    }
     const next = String(route.query.redirect || '')
     router.push(next.startsWith('/') && !next.startsWith('//') ? next : '/app/home')
   } catch (err) {

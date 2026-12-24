@@ -1,137 +1,94 @@
 <script setup>
-import { onMounted, onBeforeUnmount, ref, nextTick } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
-const activePanel = ref('beranda')
-const panelStyle = ref({ left: '0px', width: '70px' })
+const isScrolled = ref(false)
+const isMobileOpen = ref(false)
 
-const updatePanelPosition = (targetId) => {
-  nextTick(() => {
-    const activeLink = document.querySelector(`.nav-links a[href="#${targetId}"]`)
-    if (activeLink) {
-      const linkRect = activeLink.getBoundingClientRect()
-      const navLinksRect = document.querySelector('.nav-links ul').getBoundingClientRect()
-      const left = linkRect.left - navLinksRect.left
-      const width = linkRect.width
-      panelStyle.value = {
-        left: `${left}px`,
-        width: `${width}px`
-      }
-    }
-  })
+const links = [
+  { id: 'beranda', label: 'Beranda' },
+  { id: 'tentang-kami', label: 'Tentang Kami' },
+  { id: 'panduan', label: 'Cara Kerja' },
+  { id: 'relawan', label: 'Relawan' },
+]
+
+function onScroll() {
+  isScrolled.value = window.scrollY > 18
 }
 
-onMounted(() => {
-  const sections = document.querySelectorAll('section[id]')
-  const navLinks = document.querySelectorAll('.nav-links a')
-  const navbarHeight = 60
+function scrollToSection(id) {
+  isMobileOpen.value = false
+  const el = document.getElementById(id)
+  if (el) el.scrollIntoView({ behavior: 'smooth' })
+}
 
-  const removeActiveClass = () => {
-    navLinks.forEach(link => link.classList.remove('active'))
-  }
-
-  const updateActiveLink = () => {
-    let current = ''
-    const scrollPosition = window.scrollY
-    sections.forEach(section => {
-      const sectionTop = section.offsetTop - navbarHeight - 5
-      const sectionHeight = section.clientHeight
-      if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-        current = section.getAttribute('id') || ''
-      }
-    })
-
-    removeActiveClass()
-    if (current) {
-      const activeLink = document.querySelector(`.nav-links a[href="#${current}"]`)
-      if (activeLink) {
-        activeLink.classList.add('active')
-        activePanel.value = current
-        updatePanelPosition(current)
-      }
-    } else {
-      const homeLink = document.querySelector('.nav-links a[href="#beranda"]')
-      if (homeLink) {
-        homeLink.classList.add('active')
-        activePanel.value = 'beranda'
-        updatePanelPosition('beranda')
-      }
-    }
-  }
-
-  window.addEventListener('scroll', updateActiveLink)
-  window.addEventListener('resize', () => {
-    if (activePanel.value) {
-      updatePanelPosition(activePanel.value)
-    }
-  })
-  
-  navLinks.forEach(link => {
-    link.addEventListener('click', function (e) {
-      e.preventDefault()
-      const href = this.getAttribute('href')
-      if (href.startsWith('#')) {
-        const targetId = href.substring(1)
-        const targetElement = document.getElementById(targetId)
-        if (targetElement) {
-          targetElement.scrollIntoView({ behavior: 'smooth' })
-        }
-        activePanel.value = targetId
-        updatePanelPosition(targetId)
-      }
-      removeActiveClass()
-      this.classList.add('active')
-    })
-  })
-  
-  updateActiveLink()
-  updatePanelPosition('beranda')
-
-  // cleanup
-  onBeforeUnmount(() => {
-    window.removeEventListener('scroll', updateActiveLink)
-    window.removeEventListener('resize', updatePanelPosition)
-  })
-})
-
-function goToDonasi() {
+function goLogin() {
+  isMobileOpen.value = false
   router.push('/auth')
 }
 
-function goToRegister() {
-  router.push('/register-user')
+function goRegister() {
+  isMobileOpen.value = false
+  router.push('/pilih-daftar')
 }
+
+onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 </script>
 
 <template>
-  <header class="navbar">
-    <div class="container">
-      <nav class="nav-links">
-        <ul>
-          <li>
-            <a href="#beranda" id="link-beranda" :class="{ active: activePanel === 'beranda' }">Beranda</a>
-          </li>
-          <li>
-            <a href="#tentang-kami" id="link-tentang-kami" :class="{ active: activePanel === 'tentang-kami' }">Tentang Kami</a>
-          </li>
-          <li>
-            <a href="#panduan" id="link-panduan" :class="{ active: activePanel === 'panduan' }">Panduan</a>
-          </li>
-          <li>
-            <a href="#relawan" id="link-relawan" :class="{ active: activePanel === 'relawan' }">Relawan</a>
-          </li>
-        </ul>
-        <div class="active-panel" :style="panelStyle"></div>
+  <header class="am-nav" :class="{ 'is-scrolled': isScrolled }">
+    <div class="am-nav__inner">
+      <a href="#beranda" class="am-nav__brand" @click.prevent="scrollToSection('beranda')">
+        <span class="am-nav__mark" aria-hidden="true">
+          <i class="fa-solid fa-paw"></i>
+        </span>
+        <span class="am-nav__name">AdoptMeow</span>
+      </a>
+
+      <nav class="am-nav__links" aria-label="Navigasi utama">
+        <a
+          v-for="item in links"
+          :key="item.id"
+          :href="`#${item.id}`"
+          class="am-nav__link"
+          @click.prevent="scrollToSection(item.id)"
+        >
+          {{ item.label }}
+        </a>
       </nav>
-      <div class="nav-buttons">
-        <a href="#" @click.prevent="goToDonasi" class="btn btn-primary">Berdonasi</a>
-        <a href="#" @click.prevent="goToRegister" class="btn btn-secondary">Bergabung</a>
+
+      <div class="am-nav__actions">
+        <button type="button" class="am-btn am-btn--ghost" @click="goLogin">Masuk</button>
+        <button type="button" class="am-btn am-btn--primary" @click="goRegister">Daftar</button>
+      </div>
+
+      <button
+        type="button"
+        class="am-nav__toggle"
+        :aria-expanded="isMobileOpen"
+        aria-label="Buka menu navigasi"
+        @click="isMobileOpen = !isMobileOpen"
+      >
+        <i :class="isMobileOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'"></i>
+      </button>
+    </div>
+
+    <div v-if="isMobileOpen" class="am-nav__drawer">
+      <a
+        v-for="item in links"
+        :key="item.id"
+        :href="`#${item.id}`"
+        class="am-nav__drawer-link"
+        @click.prevent="scrollToSection(item.id)"
+      >
+        {{ item.label }}
+      </a>
+      <div class="am-nav__drawer-actions">
+        <button type="button" class="am-btn am-btn--ghost" @click="goLogin">Masuk</button>
+        <button type="button" class="am-btn am-btn--primary" @click="goRegister">Daftar</button>
       </div>
     </div>
   </header>
 </template>
-
-<style scoped>
-</style>
-

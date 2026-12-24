@@ -1,61 +1,175 @@
 <template>
-  <aside class="sidebar" :class="{ 'hidden': !isOpen }">
-    <div class="sidebar-header">AdoptMeow</div>
-    <nav>
-      <h3>Filter Utama</h3>
-      <ul>
-        <li><RouterLink to="/app/home"><i class="fa-solid fa-house"></i> Beranda</RouterLink></li>
-        <li><RouterLink to="/lapor"><i class="fa-solid fa-flag"></i> Lapor</RouterLink></li>
-        <li><RouterLink to="/adopsi"><i class="fa-solid fa-paw"></i> Adopsi</RouterLink></li>
-        <li><RouterLink to="/donasi"><i class="fa-solid fa-hand-holding-dollar"></i> Donasi</RouterLink></li>
-        <li><RouterLink to="/peringkat"><i class="fa-solid fa-ranking-star"></i> Peringkat</RouterLink></li>
-        <li><RouterLink to="/rawat-kucing"><i class="fa-solid fa-notes-medical"></i> Rawat Kucing</RouterLink></li>
+  <aside class="sidebar" :class="{ hidden: !isOpen }">
+    <RouterLink to="/app/home" class="sidebar-header">
+      <span class="sidebar-logo-mark" aria-hidden="true">
+        <i class="fa-solid fa-paw"></i>
+      </span>
+      <span class="sidebar-brand-name">AdoptMeow</span>
+    </RouterLink>
+
+    <nav aria-label="Menu aplikasi">
+      <h3>{{ auth.isAdmin ? 'Panel Admin' : 'Menu Utama' }}</h3>
+      <ul v-if="auth.isAdmin">
+        <li>
+          <RouterLink to="/admin">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Verifikasi Shelter</span>
+          </RouterLink>
+        </li>
       </ul>
-      <h3>Pengguna</h3>
-      <ul>
-        <li><RouterLink to="/profil"><i class="fa-solid fa-user"></i> Profil</RouterLink></li>
-        <li class="chat-menu-item">
-          <button 
-            @click.prevent="handleOpenChat" 
-            class="chat-link-btn"
-            type="button"
-          >
-            <i class="fa-solid fa-comments"></i> Chat
-          </button>
+
+      <ul v-else-if="auth.isVerifiedShelter">
+        <li>
+          <RouterLink to="/app/home">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Beranda</span>
+          </RouterLink>
         </li>
         <li>
-          <button @click="handleLogout" class="logout-btn">
-            <i class="fa-solid fa-right-from-bracket"></i> Keluar
+          <RouterLink to="/lapor">
+            <i class="fa-solid fa-inbox"></i>
+            <span>Laporan Masuk</span>
+          </RouterLink>
+        </li>
+        <li>
+          <RouterLink to="/adopsi">
+            <i class="fa-solid fa-paw"></i>
+            <span>Kelola Adopsi</span>
+          </RouterLink>
+        </li>
+        <li>
+          <RouterLink to="/donasi">
+            <i class="fa-solid fa-hand-holding-heart"></i>
+            <span>Kelola Donasi</span>
+          </RouterLink>
+        </li>
+      </ul>
+
+      <ul v-else>
+        <li>
+          <RouterLink to="/app/home">
+            <i class="fa-solid fa-house"></i>
+            <span>Beranda</span>
+          </RouterLink>
+        </li>
+        <li>
+          <RouterLink to="/lapor">
+            <i class="fa-solid fa-flag"></i>
+            <span>Lapor</span>
+          </RouterLink>
+        </li>
+        <li>
+          <RouterLink to="/adopsi">
+            <i class="fa-solid fa-paw"></i>
+            <span>Adopsi</span>
+          </RouterLink>
+        </li>
+        <li>
+          <RouterLink to="/donasi">
+            <i class="fa-solid fa-hand-holding-heart"></i>
+            <span>Donasi</span>
+          </RouterLink>
+        </li>
+        <li>
+          <RouterLink to="/peringkat">
+            <i class="fa-solid fa-trophy"></i>
+            <span>Peringkat</span>
+          </RouterLink>
+        </li>
+        <li>
+          <RouterLink to="/rawat-kucing">
+            <i class="fa-solid fa-notes-medical"></i>
+            <span>Rawat Kucing</span>
+          </RouterLink>
+        </li>
+      </ul>
+
+      <template v-if="!auth.isAdmin">
+      <h3>{{ auth.isVerifiedShelter ? 'Akun Shelter' : 'Pengguna' }}</h3>
+      <ul>
+        <li>
+          <RouterLink to="/profil">
+            <i :class="auth.isVerifiedShelter ? 'fa-solid fa-house-chimney' : 'fa-solid fa-user'"></i>
+            <span>{{ auth.isVerifiedShelter ? 'Profil Shelter' : 'Profil' }}</span>
+          </RouterLink>
+        </li>
+        <li class="chat-menu-item">
+          <button @click.prevent="handleOpenChat" class="chat-link-btn" type="button">
+            <i class="fa-solid fa-comments"></i>
+            <span>Chat</span>
+            <span v-if="totalUnread > 0" class="sidebar-unread-badge tabular-nums">
+              {{ totalUnread }}
+            </span>
           </button>
         </li>
       </ul>
+      </template>
     </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user" v-if="auth.user">
+        <img
+          v-if="auth.userAvatar && !avatarBroken"
+          :src="auth.userAvatar"
+          :alt="auth.displayName"
+          class="sidebar-user-avatar-img"
+          @error="avatarBroken = true"
+        />
+        <AdoptMeowPawAvatar v-else :size="34" :alt="auth.displayName || 'AdoptMeow'" />
+        <div class="sidebar-user-meta">
+          <strong class="sidebar-user-name">{{ auth.displayName || 'Sahabat Meow' }}</strong>
+          <span class="sidebar-user-role">
+            {{
+              auth.isAdmin
+                ? 'Administrator'
+                : auth.isVerifiedShelter
+                  ? 'Shelter Terverifikasi'
+                  : auth.isPendingShelter
+                    ? 'Shelter (Menunggu)'
+                    : 'Adopter'
+            }}
+          </span>
+        </div>
+      </div>
+      <button @click="handleLogout" class="logout-btn" type="button">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Keluar</span>
+      </button>
+    </div>
   </aside>
 </template>
 
 <script setup>
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useChat } from '@/composables/useChat'
+import AdoptMeowPawAvatar from './AdoptMeowPawAvatar.vue'
 
-// Terima 'prop' isOpen dari App.vue
 defineProps({
-  isOpen: Boolean
+  isOpen: Boolean,
 })
 
 const router = useRouter()
 const auth = useAuthStore()
-
-// Emit event untuk membuka chat
+const avatarBroken = ref(false)
+watch(() => auth.userAvatar, () => { avatarBroken.value = false })
+const { totalUnread } = useChat()
 const emit = defineEmits(['openChat'])
 
-// Handler untuk membuka chat
+const userInitials = computed(() => {
+  const name = (auth.displayName || 'AM').trim()
+  const parts = name.split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase()
+  return name.slice(0, 2).toUpperCase()
+})
+
 function handleOpenChat(event) {
   event?.preventDefault()
   event?.stopPropagation()
   emit('openChat')
 }
 
-// Handler untuk logout
 async function handleLogout() {
   await auth.logout()
   router.push('/')
@@ -63,89 +177,26 @@ async function handleLogout() {
 </script>
 
 <style scoped>
-nav a.router-link-exact-active {
-  background-color: #EFF6FF;
-  color: #3B82F6;
-}
-
-.sidebar ul li button.chat-link-btn {
-  display: flex;
+.sidebar-unread-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 15px;
-  width: 100%;
-  text-align: left;
-  border: none;
-  background: none;
-  color: var(--text-light);
-  font-weight: 500;
-  font-family: 'Poppins', sans-serif;
-  font-size: inherit;
-  border-radius: 8px;
-  cursor: pointer !important;
-  pointer-events: auto !important;
-  transition: all 0.2s ease-in-out;
-  position: relative;
-  z-index: 100;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  -webkit-user-select: none;
+  justify-content: center;
 }
 
-.sidebar ul li button.chat-link-btn:hover {
-  background-color: var(--blue-light);
-  color: var(--secondary-color);
-}
-
-.sidebar ul li button.chat-link-btn i {
-  width: 20px;
-  text-align: center;
-}
-
-.sidebar ul li button.chat-link-btn:active {
-  transform: scale(0.98);
-}
-
-.sidebar ul li button.chat-link-btn:focus {
-  outline: none;
-}
-
-.sidebar ul li.chat-menu-item {
-  position: relative;
-  z-index: 100;
-}
-
-.sidebar ul li.chat-menu-item button {
-  position: relative;
-  z-index: 101;
-}
-
-.sidebar ul li button.logout-btn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 15px;
-  width: 100%;
-  text-align: left;
-  border: none;
-  background: none;
-  color: var(--text-light);
-  font-weight: 500;
-  font-family: 'Poppins', sans-serif;
-  font-size: inherit;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-}
-
-.sidebar ul li button.logout-btn:hover {
-  background-color: var(--blue-light);
-  color: var(--secondary-color);
-}
-
-.sidebar ul li button.logout-btn i {
-  width: 20px;
-  text-align: center;
+.sidebar-user-avatar-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 </style>
-

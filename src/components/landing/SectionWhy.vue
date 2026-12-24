@@ -5,34 +5,50 @@ import kucing3 from '@/assets/images/landing/kucing3.png'
 </script>
 
 <template>
-  <section class="why-adoptmeow-section" id="tentang-kami">
-    <div class="container why-adoptmeow-content">
-      <h2 class="section-heading-white">Mengapa AdoptMeow?</h2>
-      <p class="section-subtext-white">
-        Di Luar Sana, Masih Banyak Kucing Terlantar yang Butuh Rumah Penuh Kasih. AdoptMeow Hadir Sebagai Jembatan Digital yang Menghubungkan Mereka Kepada Calon Sahabat Baru.
-      </p>
+  <section class="am-why" id="tentang-kami">
+    <div class="am-container">
+      <div class="am-section-head">
+        <span class="am-section-kicker">Mengapa AdoptMeow?</span>
+        <h2 class="am-section-title">Satu ekosistem ramah untuk menyelamatkan dan merawat kucing.</h2>
+        <p class="am-section-sub">
+          Setiap laporan cepat, adopsi yang penuh komitmen, dan donasi transparan membantu lebih banyak kucing hidup aman dan sehat.
+        </p>
+      </div>
 
-      <div class="reason-grid">
-        <div class="reason-card">
-          <img :src="kucing1" alt="Kucing terlantar" />
-          <h4>Laporan Kucing Terlantar</h4>
-          <p>Temukan Kucing di Jalanan? Ambil Foto dan Laporkan Ke Komunitas dan Relawan Bisa Segera Membantu.</p>
-        </div>
-        <div class="reason-card">
-          <img :src="kucing2" alt="Kucing adopsi" />
-          <h4>Adopsi Dengan Hati</h4>
-          <p>Jelajahi Daftar Kucing yang Siap Adopsi. Pilih yang Sesuai dengan Kondisi Kucing. Hingga Adopsi Selesai.</p>
-        </div>
-        <div class="reason-card">
-          <img :src="kucing3" alt="Komunitas kucing" />
-          <h4>Bangun Komunitas Kucing</h4>
-          <p>Bergabung dengan Orang-Orang yang Punya Misi yang Sama. Setiap Laporan dan Adopsi Berdampak Baik yang Berarti Besar.</p>
-        </div>
+      <div class="am-bento">
+        <article class="am-bento__card am-bento__card--featured">
+          <div class="am-bento__media">
+            <img :src="kucing2" alt="Kucing siap diadopsi dengan penuh kasih" />
+          </div>
+          <div class="am-bento__body">
+            <span class="am-pill am-pill--success">Adopsi Bertanggung Jawab</span>
+            <h3>Adopsi dengan hati &amp; kejelasan status</h3>
+            <p>
+              Jelajahi profil kucing lengkap dengan usia, ras, kondisi kesehatan, dan lokasi shelter. Ajukan formulir adopsi dan pantau proses peninjauan langsung dari akunmu.
+            </p>
+          </div>
+        </article>
+
+        <article class="am-bento__card am-bento__card--warm">
+          <div class="am-bento__icon"><i class="fa-solid fa-camera"></i></div>
+          <h3>Lapor Kucing Terlantar</h3>
+          <p>Temukan kucing yang butuh pertolongan? Unggah foto, lokasi, dan kondisi agar shelter atau relawan terdekat bisa segera bertindak.</p>
+          <img :src="kucing1" alt="Ilustrasi laporan kucing terlantar" class="am-bento__thumb" />
+        </article>
+
+        <article class="am-bento__card am-bento__card--sage">
+          <div class="am-bento__icon"><i class="fa-solid fa-notes-medical"></i></div>
+          <h3>Rawat &amp; Pengingat Harian</h3>
+          <p>Catat jadwal makan, vaksin, dan kontrol dokter untuk kucing peliharaanmu dengan pengingat yang mudah dikelola.</p>
+        </article>
+
+        <article class="am-bento__card am-bento__card--plain">
+          <div class="am-bento__icon"><i class="fa-solid fa-people-group"></i></div>
+          <h3>Komunitas &amp; Poin Kebaikan</h3>
+          <p>Setiap adopsi, laporan, dan donasi memberi poin kontribusi yang menumbuhkan budaya saling peduli sesama pecinta kucing.</p>
+          <img :src="kucing3" alt="Komunitas pecinta kucing AdoptMeow" class="am-bento__thumb" />
+        </article>
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-</style>
-

@@ -1,5 +1,6 @@
 <template>
-  <main>
+  <ShelterProfil v-if="auth.isVerifiedShelter" />
+  <main v-else>
     <div class="main-header">
       <h1>Profil</h1>
       <span class="breadcrumb">PROFIL / PENGGUNA</span>
@@ -14,10 +15,27 @@
       <div class="profile-card">
         <div class="profile-header">
           <div class="profile-avatar">
-            <img :src="userData.avatar" alt="Foto Profil">
+            <img
+              v-if="auth.userAvatar && !avatarBroken"
+              :src="auth.userAvatar"
+              alt="Foto Profil"
+              @error="avatarBroken = true"
+            >
+            <span v-else class="am-paw-profile-wrap">
+              <AdoptMeowPawAvatar :size="112" :alt="userData.nama || 'Profil AdoptMeow'" />
+            </span>
             <input ref="avatarInput" type="file" accept="image/*" hidden @change="handleAvatar">
-            <button class="edit-avatar-btn" @click="editAvatar">
+            <button class="edit-avatar-btn" title="Unggah foto baru" @click="editAvatar">
               <i class="fa-solid fa-camera"></i>
+            </button>
+            <button
+              v-if="auth.userAvatar"
+              type="button"
+              class="remove-avatar-btn"
+              title="Hapus foto profil"
+              @click="removeAvatar"
+            >
+              <i class="fa-solid fa-trash"></i>
             </button>
           </div>
           <div class="profile-info">
@@ -231,9 +249,11 @@ import { ref, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useDarkMode } from "../composables/useDarkMode";
 import { useAuthStore } from "@/stores/auth";
+import ShelterProfil from "@/components/shelter/ShelterProfil.vue";
 import { getProfile, updateProfile, getStats } from "@/services/profilService";
 import { updateUser } from "@/services/authService";
-import { uploadImage, imageUrl } from "@/services/storageService";
+import { uploadImage } from "@/services/storageService";
+import AdoptMeowPawAvatar from "@/components/AdoptMeowPawAvatar.vue";
 
 const route = useRoute();
 const { isDarkMode, toggleDarkMode } = useDarkMode();
@@ -275,6 +295,8 @@ const auth = useAuthStore()
 const loading = ref(true)
 const error = ref("")
 const avatarInput = ref(null)
+const avatarBroken = ref(false)
+watch(() => auth.userAvatar, () => { avatarBroken.value = false })
 
 async function loadUser() {
   try {
@@ -287,7 +309,7 @@ async function loadUser() {
       bio: p.bio || "",
       phone: p.phone || "",
       alamat: p.alamat || "",
-      avatar: imageUrl(p.foto, "/image/image_profile.png"),
+      avatar: auth.userAvatar || "",
       ...numbers,
     }
     riwayatPoin.value = history
@@ -345,10 +367,21 @@ async function handleAvatar(event) {
   try {
     const foto = await uploadImage(file, "profil")
     await updateProfile(auth.user.id, { foto })
-    userData.value.avatar = foto
+    avatarBroken.value = false
     await auth.refreshProfile()
   } catch (err) {
     alert("Gagal mengunggah foto: " + err.message)
+  }
+}
+
+async function removeAvatar() {
+  if (!confirm("Hapus foto profil dan kembali ke avatar inisial?")) return
+  try {
+    await updateProfile(auth.user.id, { foto: null })
+    avatarBroken.value = false
+    await auth.refreshProfile()
+  } catch (err) {
+    alert("Gagal menghapus foto: " + err.message)
   }
 }
 
@@ -420,6 +453,31 @@ async function saveSettings() {
   border-radius: 50%;
   object-fit: cover;
   border: 4px solid var(--border-color);
+}
+
+.am-paw-profile-wrap {
+  width: 100%;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.remove-avatar-btn {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-surface);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
 }
 
 .edit-avatar-btn {

@@ -52,7 +52,7 @@
         <div id="donor-list-container">
           <p v-if="!campaign.donors.length">Belum ada donatur.</p>
           <div v-for="donor in campaign.donors" :key="donor.id" class="donor-item">
-            <img :src="donor.avatar" alt="Avatar Donatur" />
+            <span class="am-avatar-initials" style="width:40px;height:40px;font-size:13px;">{{ donor.initials }}</span>
             <div class="donor-info">
               <div>
                 <span class="name">{{ donor.name }}</span>
@@ -90,7 +90,7 @@ onMounted(async () => {
       name: d.nama,
       amount: d.nominal,
       time: new Date(d.waktu).toLocaleDateString('id-ID', { dateStyle: 'medium' }),
-      avatar: '/image/peringkat/shaqonel.png',
+      initials: (d.nama || 'AN').trim().slice(0, 2).toUpperCase(),
     }))
     campaign.value = { ...data, donors }
   } catch (err) {

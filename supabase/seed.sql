@@ -1,3 +1,5 @@
+-- ARSIP: File ini memuat data demo lama (shelter, adopsi, donasi, lapor).
+-- Untuk database bersih tanpa data demo, gunakan supabase/seed-referensi.sql.
 -- Data demo AdoptMeow. Jalankan setelah schema.sql (aman dijalankan ulang).
 set search_path = public;
 insert into jenis_kelamin values (1,'Jantan'),(2,'Betina') on conflict do nothing;
@@ -25,17 +27,13 @@ insert into donasi (id_donasi,id_shelter,headline,deskripsi,target_donasi,terkum
 on conflict do nothing;
 
 insert into lapor (id_lapor,jenis_kucing,jenis_kelamin,kondisi_kucing,usia,id_shelter,headline,lokasi,deskripsi,status_lapor,foto_lapor) values
- (1,5,2,2,1,1,'Kucing Terlantar di Taman Kota','Bandung','Tampak lemas dan tidak mau makan.','Sudah Diselamatkan','/image/adopsi/kucing 1.png'),
- (2,1,1,4,0,null,'Anak Kucing Tersesat di Gang Sempit','Jakarta','Terjebak di selokan kecil dan ketakutan.','Menunggu Tindakan','/image/adopsi/kucing 2.png'),
- (3,2,1,3,2,2,'Kucing Terluka di Dekat Pasar','Jakarta','Pincang pada kaki belakang.','Dalam Penanganan','/image/adopsi/kucing 3.png')
+ (1,5,2,1,1,1,'Kucing Terlantar di Taman Kota','Bandung','Kucing sudah ditemukan dan berada dalam perawatan shelter.','Sudah Diselamatkan','/image/adopsi/kucing 1.png'),
+ (2,1,1,2,0,null,'Anak Kucing Tersesat di Gang Sempit','Jakarta','Tampak lemas dan membutuhkan pertolongan segera.','Menunggu Tindakan','/image/adopsi/kucing 2.png'),
+ (3,2,1,3,2,2,'Kucing Terluka di Dekat Pasar','Jakarta','Pincang pada kaki belakang, sedang ditangani relawan shelter.','Dalam Penanganan','/image/adopsi/kucing 3.png')
 on conflict do nothing;
 
-insert into peringkat_demo (id,nama,foto,poin_adopsi,poin_donasi,poin_lapor) values
- (1,'Demo Oren','/image/peringkat/re oren.png',450,200,300),
- (2,'Demo Belang','/image/peringkat/yungkai.png',300,150,300),
- (3,'Demo Putih','/image/peringkat/shaqonel.png',150,250,200),
- (4,'Demo Abu','/image/peringkat/laufey.png',150,100,100)
-on conflict do nothing;
+-- Data peringkat_demo sengaja dikosongkan agar leaderboard menampilkan kontributor asli.
+-- Gunakan supabase/cleanup-demo.sql bila data demo lama sudah terlanjur masuk.
 
 insert into panduan_rawat (judul,isi) values
  ('Makan & minum','Beri pakan sesuai usia 2-3 kali sehari dan sediakan air bersih.'),

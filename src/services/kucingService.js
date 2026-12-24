@@ -1,5 +1,5 @@
 import { supabase, unwrap } from '@/lib/supabase'
-import { imageUrl } from './storageService'
+import { imageUrl, avatarUrl } from './storageService'
 
 const SELECT = `*, ras:jenis_kucing(jenis_kucing), gender:jenis_kelamin(jenis_kelamin),
   kondisi:kondisi_kucing(kondisi_kucing), shelter(nama_shelter, lokasi, foto)`
@@ -13,14 +13,16 @@ function toCat(a) {
     image: imageUrl(a.foto_adopsi),
     adopted: a.status_adopsi === 'Sudah Diadopsi',
     age: `${a.usia} thn`,
+    ageNum: a.usia,
     gender,
     genderIcon: gender === 'Betina' ? 'fa-solid fa-venus' : 'fa-solid fa-mars',
     breed: a.ras?.jenis_kucing ?? '-',
     health: a.kondisi?.kondisi_kucing ?? '-',
     shelter: {
+      id: a.id_shelter,
       name: a.shelter?.nama_shelter ?? 'Shelter',
       location: a.shelter?.lokasi ?? a.lokasi,
-      avatar: imageUrl(a.shelter?.foto),
+      avatar: avatarUrl(a.shelter?.foto),
     },
   }
 }

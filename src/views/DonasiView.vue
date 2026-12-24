@@ -1,5 +1,6 @@
 <template>
-  <main>
+  <ShelterDonasi v-if="auth.isVerifiedShelter" />
+  <main v-else>
     <div class="main-header">
       <h1>Donasi</h1>
       <span class="breadcrumb">DONASI / DONASI</span>
@@ -50,7 +51,11 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import ShelterDonasi from '@/components/shelter/ShelterDonasi.vue'
 import { getCampaigns } from '@/services/donasiService'
+
+const auth = useAuthStore()
 
 const searchQuery = ref('')
 const donationData = ref([])

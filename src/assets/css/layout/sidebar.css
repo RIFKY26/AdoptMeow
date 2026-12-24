@@ -1,95 +1,204 @@
 /* ================================== */
-/* == SIDEBAR LAYOUT                 == */
+/* == SIDEBAR LAYOUT (EDITORIAL)   == */
 /* ================================== */
 
 .sidebar {
-    width: 240px;
-    min-width: 240px;
-    max-width: 240px;
-    flex-shrink: 0;
-    background-color: var(--white);
-    height: 100vh;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    border-right: 1px solid var(--border-color);
-    transition: transform 0.3s ease-in-out;
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 1000;
-    overflow-y: auto;
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  max-width: var(--sidebar-width);
+  flex-shrink: 0;
+  background-color: var(--bg-surface);
+  height: 100vh;
+  padding: 22px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border-subtle);
+  transition: transform var(--transition-base);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  overflow-y: auto;
 }
 
 .sidebar.hidden {
-    transform: translateX(-100%);
-    padding: 0;
+  transform: translateX(-100%);
 }
 
-/* Sidebar Navigation */
+.sidebar-backdrop {
+  display: none;
+}
+
 .sidebar-header {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--secondary-color);
-    margin-bottom: 30px;
-    padding: 10px;
-    text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 22px;
+  margin-bottom: 6px;
+  text-decoration: none;
+  color: var(--ink-primary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sidebar-logo-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--accent-primary);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.sidebar-brand-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink-primary);
 }
 
 .sidebar nav {
-    flex-grow: 1;
+  flex-grow: 1;
+  padding-top: 8px;
 }
 
 .sidebar h3 {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-light);
-    text-transform: uppercase;
-    margin: 20px 0 10px 15px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  margin: 18px 0 8px 12px;
 }
 
 .sidebar ul {
-    list-style: none;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.sidebar ul li a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 15px;
-    text-decoration: none;
-    color: var(--text-light);
-    font-weight: 500;
-    border-radius: 8px;
-    transition: all 0.2s ease-in-out;
+.sidebar ul li a,
+.sidebar ul li button.chat-link-btn,
+.sidebar .logout-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sidebar ul li a i,
+.sidebar ul li button.chat-link-btn i,
+.sidebar .logout-btn i {
+  width: 18px;
+  text-align: center;
+  font-size: 15px;
 }
 
 .sidebar ul li a:hover,
-.sidebar ul li a.router-link-exact-active {
-    background-color: var(--blue-light);
-    color: var(--secondary-color);
+.sidebar ul li button.chat-link-btn:hover {
+  background-color: var(--bg-surface-alt);
+  color: var(--ink-primary);
 }
 
-.sidebar ul li a i {
-    width: 20px;
-    text-align: center;
+.sidebar ul li a.router-link-exact-active,
+.sidebar ul li a.router-link-active {
+  background-color: var(--accent-primary-soft);
+  color: var(--accent-primary-hover);
+  font-weight: 700;
 }
 
-/* Efek transisi agar pergerakan sidebar mulus */
-.sidebar {
-    transition: all 0.3s ease-in-out;
+.sidebar ul li a.router-link-exact-active::before,
+.sidebar ul li a.router-link-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent-primary);
 }
 
-/* Responsivitas mobile: sidebar tampil sebagai overlay di atas konten */
+.sidebar-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+}
+
+.sidebar-user-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+}
+
+.sidebar-user-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-user-name {
+  font-size: 13px;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-user-role {
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+
+.sidebar .logout-btn:hover {
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-text);
+}
+
 @media (max-width: 768px) {
-    .sidebar {
-        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.12);
-    }
+  .sidebar {
+    box-shadow: var(--shadow-lg);
+  }
 
-    .sidebar.hidden {
-        transform: translateX(-100%);
-        box-shadow: none;
-    }
+  .sidebar.hidden {
+    box-shadow: none;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 23, 22, 0.42);
+    z-index: 999;
+  }
 }
-
-

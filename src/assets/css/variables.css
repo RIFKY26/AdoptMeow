@@ -1,19 +1,87 @@
-/* ================================== */
-/* == CSS VARIABLES                  == */
-/* ================================== */
+/* ==================================================== */
+/* == ADOPTMEOW DESIGN TOKENS (WARM EDITORIAL SYSTEM) == */
+/* ==================================================== */
 
 :root {
-    --primary-color: #4CAF50;
-    --secondary-color: #3B82F6;
-    --yellow-color: #FDBA2B;
-    --blue-dark: #3B82F6;
-    --blue-light: #EFF6FF;
-    --text-dark: #433D3E;
-    --text-light: #878C92;
-    --bg-light: #F9F9F9;
-    --bg-main: #F5F7F6;
-    --white: #FFFFFF;
-    --border-color: #E0E0E0;
-    --shadow: 0px 4px 15px rgba(0, 0, 0, 0.08);
-}
+  /* Surfaces (Warm Cream Light Mode) */
+  --bg-main: #FAF7F2;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #F3ECE1;
+  --bg-surface-hover: #F7F2EA;
+  --bg-glass: rgba(250, 247, 242, 0.86);
 
+  /* Ink / Text */
+  --ink-primary: #1F2421;
+  --ink-secondary: #5D6560;
+  --ink-muted: #8A908B;
+  --ink-inverse: #FAF7F2;
+
+  /* Brand Accents */
+  --accent-primary: #E06D3B;         /* Warm terracotta / coral */
+  --accent-primary-hover: #C95B2B;
+  --accent-primary-soft: #FCECE4;
+  --accent-primary-border: #F2C9B5;
+
+  --accent-secondary: #2E6F65;       /* Deep sage teal */
+  --accent-secondary-hover: #245950;
+  --accent-secondary-soft: #E5F0EE;
+  --accent-secondary-border: #BBD4CF;
+
+  --accent-honey: #F5B841;           /* Soft honey / amber */
+  --accent-honey-soft: #FDF3DC;
+  --accent-honey-ink: #8A5D0A;
+
+  /* Semantic Status (Pastel bg + high-contrast text) */
+  --status-success-bg: #E5F3EC;
+  --status-success-text: #1E5A3E;
+  --status-info-bg: #E6F0FA;
+  --status-info-text: #1E4E7E;
+  --status-warning-bg: #FDF3DC;
+  --status-warning-text: #8A5D0A;
+  --status-danger-bg: #FCE9E7;
+  --status-danger-text: #9B2C24;
+
+  /* Borders & Hairlines */
+  --border-subtle: #EAE3D8;
+  --border-strong: #D8CEBF;
+  --focus-ring: 0 0 0 3px rgba(224, 109, 59, 0.24);
+
+  /* Elevations (soft & restrained) */
+  --shadow-xs: 0 1px 2px rgba(31, 36, 33, 0.04);
+  --shadow-sm: 0 4px 12px rgba(31, 36, 33, 0.05);
+  --shadow-md: 0 12px 28px rgba(31, 36, 33, 0.08);
+  --shadow-lg: 0 20px 44px rgba(31, 36, 33, 0.12);
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Motion */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout */
+  --sidebar-width: 256px;
+  --header-height: 70px;
+
+  /* Compatibility aliases for existing selectors & Shelter components */
+  --primary-color: var(--accent-secondary);
+  --secondary-color: var(--accent-primary);
+  --yellow-color: var(--accent-honey);
+  --blue-dark: var(--accent-secondary);
+  --blue-light: var(--accent-primary-soft);
+  --text-dark: var(--ink-primary);
+  --text-light: var(--ink-secondary);
+  --bg-light: var(--bg-surface-alt);
+  --white: var(--bg-surface);
+  --border-color: var(--border-subtle);
+  --shadow: var(--shadow-sm);
+}

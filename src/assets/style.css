@@ -28,11 +28,13 @@
 }
 
 body {
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
   background-color: var(--bg-main);
   color: var(--text-dark);
-  display: flex;
-  overflow: hidden; /* <-- SANGAT PENTING: Mencegah body di-scroll */
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
 }
 /* =================================== */
 /* ==  LAYOUT UTAMA & RESPONSIVE    == */

@@ -1,299 +1,352 @@
 <template>
-  <aside class="chat-sidebar" :class="{ 'open': isOpen }" ref="chatSidebarRef">
+  <div v-if="isOpen" class="chat-overlay" @click="handleClose"></div>
+
+  <aside class="chat-sidebar" :class="{ open: isOpen }" aria-label="Pesan">
     <div class="chat-sidebar-header">
-      <h3>Chat dengan Shelter</h3>
-      <button @click="closeChat" class="close-btn">
-        <i class="fa-solid fa-times"></i>
+      <div>
+        <h3>{{ headerTitle }}</h3>
+        <span class="chat-role-sub">
+          {{ auth.isVerifiedShelter ? 'Komunikasi langsung dengan adopter & pelapor' : 'Komunikasi langsung dengan shelter' }}
+        </span>
+      </div>
+      <button type="button" class="close-btn" aria-label="Tutup chat" @click="handleClose">
+        <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
-    
-    <div class="chat-list">
-      <div 
-        v-for="chat in chatList" 
+
+    <!-- Banner bila tabel migrasi chat belum dijalankan di Supabase -->
+    <div v-if="migrationMissing" class="chat-notice">
+      <i class="fa-solid fa-database"></i>
+      <div>
+        <strong>Tabel chat belum dimigrasikan</strong>
+        <p>Jalankan <code>supabase/chat-migration.sql</code> di SQL Editor Supabase untuk mengaktifkan chat dua arah.</p>
+      </div>
+    </div>
+
+    <p v-else-if="error" class="chat-notice chat-notice--error">
+      <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+    </p>
+
+    <!-- Daftar Percakapan -->
+    <div v-if="!selectedConversation" class="chat-list">
+      <div v-if="loading" class="chat-empty">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <p>Memuat percakapan...</p>
+      </div>
+
+      <div v-else-if="conversations.length === 0" class="chat-empty">
+        <i class="fa-regular fa-comments"></i>
+        <strong>Belum ada percakapan</strong>
+        <p>
+          {{
+            auth.isVerifiedShelter
+              ? 'Percakapan akan muncul saat adopter menghubungi Anda atau saat Anda klik Chat pada pengajuan/laporan.'
+              : 'Klik "Hubungi Shelter" pada halaman detail kucing untuk memulai obrolan.'
+          }}
+        </p>
+      </div>
+
+      <button
+        v-for="chat in conversations"
         :key="chat.id"
+        type="button"
         class="chat-item"
-        :class="{ 'active': selectedChat?.id === chat.id }"
         @click="selectChat(chat)"
       >
-        <img :src="chat.shelterAvatar" :alt="chat.shelterName" class="chat-avatar">
+        <img v-if="chat.partnerAvatar" :src="chat.partnerAvatar" :alt="chat.partnerName" class="chat-avatar" />
+        <span v-else class="am-avatar-initials chat-avatar">{{ initials(chat.partnerName) }}</span>
+
         <div class="chat-info">
-          <div class="chat-name">{{ chat.shelterName }}</div>
+          <div class="chat-name">{{ chat.partnerName }}</div>
           <div class="chat-preview">{{ chat.lastMessage }}</div>
         </div>
+
         <div class="chat-meta">
           <span class="chat-time">{{ chat.lastTime }}</span>
-          <span v-if="chat.unreadCount > 0" class="unread-badge">{{ chat.unreadCount }}</span>
+          <span v-if="chat.unreadCount > 0" class="unread-badge tabular-nums">
+            {{ chat.unreadCount }}
+          </span>
         </div>
-      </div>
-      
-      <div v-if="chatList.length === 0" class="no-chats">
-        <i class="fa-solid fa-comments"></i>
-        <p>Belum ada chat</p>
-      </div>
+      </button>
     </div>
-    
-    <!-- Chat Window -->
-    <div v-if="selectedChat" class="chat-window">
+
+    <!-- Jendela Pesan Aktif -->
+    <div v-else class="chat-window">
       <div class="chat-window-header">
+        <button type="button" class="chat-back-btn" aria-label="Kembali" @click="backToList">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <img
+          v-if="selectedConversation.partnerAvatar"
+          :src="selectedConversation.partnerAvatar"
+          :alt="selectedConversation.partnerName"
+          class="chat-avatar chat-avatar--sm"
+        />
+        <span v-else class="am-avatar-initials chat-avatar chat-avatar--sm">
+          {{ initials(selectedConversation.partnerName) }}
+        </span>
         <div class="chat-window-user">
-          <img :src="selectedChat.shelterAvatar" :alt="selectedChat.shelterName">
-          <div>
-            <div class="chat-window-name">{{ selectedChat.shelterName }}</div>
-            <div class="chat-window-status">Online</div>
-          </div>
+          <div class="chat-window-name">{{ selectedConversation.partnerName }}</div>
+          <div class="chat-window-status">Terhubung via Supabase</div>
         </div>
       </div>
-      
+
       <div class="chat-messages" ref="messagesContainer">
-        <div 
-          v-for="message in selectedChat.messages" 
-          :key="message.id"
+        <div v-if="messages.length === 0" class="chat-empty">
+          <i class="fa-regular fa-paper-plane"></i>
+          <p>Belum ada pesan. Kirim sapaan pertama!</p>
+        </div>
+
+        <div
+          v-for="msg in messages"
+          :key="msg.id_message"
           class="message"
-          :class="{ 'sent': message.sender === 'user', 'received': message.sender === 'shelter' }"
+          :class="msg.sender_id === auth.user?.id ? 'sent' : 'received'"
         >
-          <div class="message-content">{{ message.text }}</div>
-          <div class="message-time">{{ message.time }}</div>
+          <div class="message-content">{{ msg.body }}</div>
+          <div class="message-time">{{ formatTime(msg.created_at) }}</div>
         </div>
       </div>
-      
-      <div class="chat-input-area">
-        <input 
-          v-model="newMessage" 
-          @keyup.enter="sendMessage"
-          type="text" 
+
+      <form class="chat-input-area" @submit.prevent="handleSend">
+        <input
+          v-model="draft"
+          type="text"
           placeholder="Ketik pesan..."
           class="chat-input"
-        >
-        <button @click="sendMessage" class="send-btn">
-          <i class="fa-solid fa-paper-plane"></i>
+          :disabled="sending"
+        />
+        <button type="submit" class="send-btn" :disabled="!draft.trim() || sending" aria-label="Kirim pesan">
+          <i :class="sending ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-paper-plane'"></i>
         </button>
-      </div>
-    </div>
-    
-    <div v-else class="no-chat-selected">
-      <i class="fa-solid fa-comment-dots"></i>
-      <p>Pilih chat untuk memulai percakapan</p>
+      </form>
     </div>
   </aside>
-  
-  <!-- Overlay untuk click outside -->
-  <div v-if="isOpen" class="chat-overlay" @click="closeChat"></div>
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
-import { useChat } from '../composables/useChat'
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+import { useChat } from '@/composables/useChat'
 
 const props = defineProps({
-  isOpen: Boolean
+  isOpen: Boolean,
 })
 
 const emit = defineEmits(['close'])
+const auth = useAuthStore()
+const {
+  conversations,
+  messages,
+  selectedConversation,
+  migrationMissing,
+  loading,
+  error,
+  refreshConversations,
+  openConversation,
+  sendChatMessage,
+  unsubscribe,
+} = useChat()
 
-const { setSelectedChat, selectedChatId, chatList } = useChat()
-const selectedChat = ref(null)
-const newMessage = ref('')
+const draft = ref('')
+const sending = ref(false)
 const messagesContainer = ref(null)
-const chatSidebarRef = ref(null)
 
-function closeChat() {
+const headerTitle = computed(() =>
+  auth.isVerifiedShelter ? 'Pesan dari Adopter' : 'Chat dengan Shelter',
+)
+
+function initials(name = '') {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase()
+  return (name || 'AM').slice(0, 2).toUpperCase()
+}
+
+function formatTime(iso) {
+  if (!iso) return ''
+  return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+}
+
+function scrollToBottom() {
+  nextTick(() => {
+    if (messagesContainer.value) {
+      messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
+    }
+  })
+}
+
+watch(
+  () => props.isOpen,
+  (open) => {
+    if (open && auth.user) {
+      void refreshConversations(auth)
+    }
+  },
+)
+
+watch(
+  () => messages.value.length,
+  () => scrollToBottom(),
+)
+
+async function selectChat(chat) {
+  await openConversation(chat.id, auth.user?.id)
+  scrollToBottom()
+}
+
+function backToList() {
+  unsubscribe()
+  void openConversation(null, null)
+}
+
+function handleClose() {
   emit('close')
-  selectedChat.value = null
-  setSelectedChat(null, null)
 }
 
-function selectChat(chat) {
-  selectedChat.value = chat
-  // Reset unread count
-  chat.unreadCount = 0
-  // Update global state untuk sinkronisasi dengan ChatWindow
-  setSelectedChat(chat.id, {
-    name: chat.shelterName,
-    avatar: chat.shelterAvatar
-  })
-}
-
-// Click outside handler
-function handleClickOutside(event) {
-  // Jangan tutup jika klik di sidebar utama atau chat button
-  if (event.target.closest('.sidebar') || event.target.closest('.chat-link-btn')) {
-    return
-  }
-  if (props.isOpen && chatSidebarRef.value && !chatSidebarRef.value.contains(event.target)) {
-    closeChat()
+async function handleSend() {
+  if (!draft.value.trim() || sending.value) return
+  sending.value = true
+  try {
+    await sendChatMessage(auth, draft.value)
+    draft.value = ''
+    scrollToBottom()
+  } catch (err) {
+    alert('Gagal mengirim pesan: ' + err.message)
+  } finally {
+    sending.value = false
   }
 }
 
-// Load chat yang dipilih dari global state saat sidebar dibuka
-watch(() => props.isOpen, (isOpen) => {
-  if (isOpen && selectedChatId.value) {
-    const chat = chatList.value.find(c => c.id === selectedChatId.value)
-    if (chat) {
-      selectedChat.value = chat
-    }
-  }
-})
-
-onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
-})
-
-function sendMessage() {
-  if (!newMessage.value.trim() || !selectedChat.value) return
-  
-  const message = {
-    id: selectedChat.value.messages.length + 1,
-    text: newMessage.value,
-    sender: 'user',
-    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-  }
-  
-  selectedChat.value.messages.push(message)
-  selectedChat.value.lastMessage = newMessage.value
-  selectedChat.value.lastTime = 'Baru saja'
-  newMessage.value = ''
-  
-  // Auto scroll ke bawah
-  nextTick(() => {
-    if (messagesContainer.value) {
-      messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
-    }
-  })
-  
-  // Simulasi balasan dari shelter (setelah 2 detik)
-  const chat = selectedChat.value
-  setTimeout(() => {
-    const reply = {
-      id: chat.messages.length + 1,
-      text: 'Terima kasih atas pesan Anda. Kami akan membalas segera.',
-      sender: 'shelter',
-      time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-    }
-    chat.messages.push(reply)
-    chat.lastMessage = reply.text
-    chat.lastTime = 'Baru saja'
-    
-    nextTick(() => {
-      if (messagesContainer.value) {
-        messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
-      }
-    })
-  }, 2000)
-}
-
-// Auto scroll saat chat dipilih
-watch(selectedChat, () => {
-  nextTick(() => {
-    if (messagesContainer.value) {
-      messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
-    }
-  })
+onBeforeUnmount(() => {
+  unsubscribe()
 })
 </script>
 
 <style scoped>
+.chat-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 23, 22, 0.38);
+  z-index: 1090;
+}
+
 .chat-sidebar {
   position: fixed;
-  right: -400px;
   top: 0;
-  width: 400px;
+  right: 0;
+  width: 390px;
+  max-width: 100vw;
   height: 100vh;
-  background-color: var(--white);
-  border-left: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
-  z-index: 1001;
-  transition: right 0.3s ease-in-out;
-  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+  z-index: 1100;
+  transform: translateX(100%);
+  transition: transform var(--transition-base);
 }
 
 .chat-sidebar.open {
-  right: 0;
-}
-
-.chat-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.3);
-  z-index: 1000;
-  display: block;
-  cursor: pointer;
-}
-
-@media (max-width: 768px) {
-  .chat-sidebar {
-    width: 100%;
-    max-width: 400px;
-  }
+  transform: translateX(0);
 }
 
 .chat-sidebar-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid var(--border-color);
-  background-color: var(--blue-light);
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface-alt);
 }
 
 .chat-sidebar-header h3 {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-dark);
-  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink-primary);
 }
 
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 20px;
-  color: var(--text-light);
+.chat-role-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.close-btn,
+.chat-back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
   cursor: pointer;
-  padding: 5px;
-  transition: color 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.close-btn:hover {
-  color: var(--text-dark);
+.chat-notice {
+  display: flex;
+  gap: 10px;
+  margin: 14px 16px 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--accent-honey-soft);
+  color: var(--accent-honey-ink);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.chat-notice--error {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
 }
 
 .chat-list {
   flex: 1;
   overflow-y: auto;
-  border-bottom: 1px solid var(--border-color);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .chat-item {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 15px 20px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  text-align: left;
   cursor: pointer;
-  transition: background-color 0.2s;
-  border-bottom: 1px solid var(--border-color);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .chat-item:hover {
-  background-color: var(--bg-light);
-}
-
-.chat-item.active {
-  background-color: var(--blue-light);
+  background: var(--bg-surface-alt);
+  border-color: var(--border-strong);
 }
 
 .chat-avatar {
-  width: 50px;
-  height: 50px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   object-fit: cover;
+  font-size: 14px;
   flex-shrink: 0;
+}
+
+.chat-avatar--sm {
+  width: 36px;
+  height: 36px;
+  font-size: 12px;
 }
 
 .chat-info {
@@ -302,245 +355,167 @@ watch(selectedChat, () => {
 }
 
 .chat-name {
-  font-weight: 600;
   font-size: 14px;
-  color: var(--text-dark);
-  margin-bottom: 4px;
+  font-weight: 700;
+  color: var(--ink-primary);
 }
 
 .chat-preview {
-  font-size: 12px;
-  color: var(--text-light);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .chat-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 5px;
+  gap: 4px;
 }
 
 .chat-time {
   font-size: 11px;
-  color: var(--text-light);
+  color: var(--ink-muted);
 }
 
 .unread-badge {
-  background-color: var(--secondary-color);
-  color: white;
-  border-radius: 50%;
-  width: 20px;
+  min-width: 20px;
   height: 20px;
-  display: flex;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
-  font-weight: 600;
 }
 
-.no-chats {
+.chat-empty {
+  padding: 44px 24px;
+  text-align: center;
+  color: var(--ink-muted);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  color: var(--text-light);
-  text-align: center;
+  gap: 8px;
+  font-size: 13.5px;
 }
 
-.no-chats i {
-  font-size: 48px;
-  margin-bottom: 15px;
-  opacity: 0.5;
+.chat-empty i {
+  font-size: 28px;
+  opacity: 0.6;
+}
+
+.chat-empty strong {
+  color: var(--ink-primary);
 }
 
 .chat-window {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: var(--white);
+  flex: 1;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 .chat-window-header {
-  padding: 15px 20px;
-  border-bottom: 1px solid var(--border-color);
-  background-color: var(--blue-light);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .chat-window-user {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.chat-window-user img {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
+  min-width: 0;
 }
 
 .chat-window-name {
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--text-dark);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
 }
 
 .chat-window-status {
-  font-size: 12px;
-  color: var(--text-light);
+  font-size: 11.5px;
+  color: var(--accent-secondary);
+  font-weight: 600;
 }
 
 .chat-messages {
   flex: 1;
   overflow-y: auto;
-  padding: 20px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 10px;
+  background: var(--bg-main);
 }
 
 .message {
-  display: flex;
-  flex-direction: column;
-  max-width: 70%;
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 
 .message.sent {
   align-self: flex-end;
+  background: var(--accent-primary);
+  color: #fff;
+  border-bottom-right-radius: 4px;
 }
 
 .message.received {
   align-self: flex-start;
-}
-
-.message-content {
-  padding: 10px 15px;
-  border-radius: 12px;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.message.sent .message-content {
-  background-color: var(--secondary-color);
-  color: white;
-  border-bottom-right-radius: 4px;
-}
-
-.message.received .message-content {
-  background-color: var(--bg-light);
-  color: var(--text-dark);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-subtle);
   border-bottom-left-radius: 4px;
 }
 
 .message-time {
-  font-size: 11px;
-  color: var(--text-light);
   margin-top: 4px;
-  padding: 0 5px;
+  font-size: 10.5px;
+  opacity: 0.75;
+  text-align: right;
 }
 
 .chat-input-area {
   display: flex;
-  gap: 10px;
-  padding: 15px 20px;
-  border-top: 1px solid var(--border-color);
-  background-color: var(--white);
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
 }
 
 .chat-input {
   flex: 1;
-  padding: 12px 15px;
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
-  font-family: 'Poppins', sans-serif;
-  font-size: 14px;
-  outline: none;
-}
-
-.chat-input:focus {
-  border-color: var(--secondary-color);
+  padding: 10px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-alt);
+  color: var(--ink-primary);
+  font-size: 13.5px;
 }
 
 .send-btn {
-  background-color: var(--secondary-color);
-  color: white;
-  border: none;
-  width: 45px;
-  height: 45px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
+  border: none;
+  background: var(--accent-primary);
+  color: #fff;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s;
+  flex-shrink: 0;
 }
 
-.send-btn:hover {
-  background-color: var(--blue-dark);
-}
-
-.no-chat-selected {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-  color: var(--text-light);
-  text-align: center;
-  padding: 40px;
-}
-
-.no-chat-selected i {
-  font-size: 64px;
-  margin-bottom: 20px;
-  opacity: 0.3;
-}
-
-/* Dark mode */
-.dark-mode .chat-sidebar {
-  background-color: #1F2937;
-  border-left-color: var(--border-color);
-}
-
-.dark-mode .chat-sidebar-header {
-  background-color: #1E3A8A;
-}
-
-.dark-mode .chat-item:hover,
-.dark-mode .chat-item.active {
-  background-color: #111827;
-}
-
-.dark-mode .chat-window {
-  background-color: #1F2937;
-}
-
-.dark-mode .chat-window-header {
-  background-color: #1E3A8A;
-}
-
-.dark-mode .message.received .message-content {
-  background-color: #111827;
-  color: var(--text-dark);
-}
-
-.dark-mode .chat-input {
-  background-color: #111827;
-  border-color: var(--border-color);
-  color: var(--text-dark);
-}
-
-.dark-mode .chat-input-area {
-  background-color: #1F2937;
-  border-top-color: var(--border-color);
+.send-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 </style>
-

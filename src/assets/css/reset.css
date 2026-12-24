@@ -1,44 +1,107 @@
 /* ================================== */
-/* == CSS RESET                      == */
+/* == CSS RESET & BASE TYPOGRAPHY  == */
 /* ================================== */
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    max-width: 100%;
-}
-
-/* Exception untuk elemen yang memang perlu lebih besar */
-img, video, iframe, canvas, svg {
-    max-width: 100%;
-    height: auto;
-}
-
-/* Terapkan Flexbox ke #app, bukan body */
-#app {
-    font-family: 'Poppins', sans-serif;
-    color: var(--text-dark);
-    display: flex;
-    width: 100vw;
-    min-width: 100vw;
-    max-width: 100vw;
-    overflow-x: hidden;
-    position: relative;
-}
-
-body {
-    background-color: var(--bg-main);
-    width: 100vw;
-    max-width: 100vw;
-    overflow-x: hidden;
-    margin: 0;
-    padding: 0;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html {
-    width: 100vw;
-    max-width: 100vw;
-    overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  font-size: 16px;
 }
 
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-main);
+  color: var(--ink-primary);
+  line-height: 1.6;
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  font-family: var(--font-body);
+  color: var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: hidden;
+  position: relative;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  color: var(--ink-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+img, video, iframe, canvas {
+  max-width: 100%;
+  display: block;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shared avatar & status utilities */
+.am-avatar-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink-inverse);
+  background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.am-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.am-pill--success { background: var(--status-success-bg); color: var(--status-success-text); }
+.am-pill--info { background: var(--status-info-bg); color: var(--status-info-text); }
+.am-pill--warning { background: var(--status-warning-bg); color: var(--status-warning-text); }
+.am-pill--danger { background: var(--status-danger-bg); color: var(--status-danger-text); }
+.am-pill--neutral { background: var(--bg-surface-alt); color: var(--ink-secondary); }

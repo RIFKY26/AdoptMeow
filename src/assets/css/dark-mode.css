@@ -1,188 +1,109 @@
-/* ================================== */
-/* == DARK MODE STYLES              == */
-/* ================================== */
+/* ========================================= */
+/* == DARK MODE (WARM CHARCOAL EDITORIAL) == */
+/* ========================================= */
 
 .dark-mode {
-    --primary-color: #4CAF50;
-    --secondary-color: #60A5FA;
-    --yellow-color: #FBBF24;
-    --blue-dark: #60A5FA;
-    --blue-light: #1E3A8A;
-    --text-dark: #F3F4F6;
-    --text-light: #9CA3AF;
-    --bg-light: #1F2937;
-    --bg-main: #111827;
-    --white: #1F2937;
-    --border-color: #374151;
-    --shadow: 0px 4px 15px rgba(0, 0, 0, 0.3);
+  --bg-main: #141716;
+  --bg-surface: #1C201F;
+  --bg-surface-alt: #242927;
+  --bg-surface-hover: #292F2D;
+  --bg-glass: rgba(20, 23, 22, 0.88);
+
+  --ink-primary: #F2EFE9;
+  --ink-secondary: #B6B2A8;
+  --ink-muted: #848078;
+  --ink-inverse: #141716;
+
+  --accent-primary: #EB7F4E;
+  --accent-primary-hover: #F2956A;
+  --accent-primary-soft: rgba(235, 127, 78, 0.16);
+  --accent-primary-border: rgba(235, 127, 78, 0.35);
+
+  --accent-secondary: #4EA396;
+  --accent-secondary-hover: #64B8AB;
+  --accent-secondary-soft: rgba(78, 163, 150, 0.16);
+  --accent-secondary-border: rgba(78, 163, 150, 0.35);
+
+  --accent-honey: #F5C156;
+  --accent-honey-soft: rgba(245, 193, 86, 0.16);
+  --accent-honey-ink: #FAD37C;
+
+  --status-success-bg: rgba(52, 168, 118, 0.18);
+  --status-success-text: #86E0B4;
+  --status-info-bg: rgba(77, 148, 219, 0.18);
+  --status-info-text: #9BC7F3;
+  --status-warning-bg: rgba(245, 193, 86, 0.18);
+  --status-warning-text: #FAD37C;
+  --status-danger-bg: rgba(235, 96, 86, 0.18);
+  --status-danger-text: #F7ABA4;
+
+  --border-subtle: #2A302E;
+  --border-strong: #3A423F;
+  --focus-ring: 0 0 0 3px rgba(235, 127, 78, 0.32);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.45);
+
+  /* Compatibility aliases */
+  --primary-color: var(--accent-secondary);
+  --secondary-color: var(--accent-primary);
+  --yellow-color: var(--accent-honey);
+  --blue-dark: var(--accent-secondary);
+  --blue-light: var(--accent-primary-soft);
+  --text-dark: var(--ink-primary);
+  --text-light: var(--ink-secondary);
+  --bg-light: var(--bg-surface-alt);
+  --white: var(--bg-surface);
+  --border-color: var(--border-subtle);
+  --shadow: var(--shadow-sm);
 }
 
-.dark-mode body {
-    background-color: var(--bg-main);
-    color: var(--text-dark);
-}
-
-.dark-mode .sidebar {
-    background-color: #1F2937;
-    border-right-color: var(--border-color);
-}
-
-.dark-mode .header {
-    background-color: #1F2937;
-    border-bottom-color: var(--border-color);
-}
-
+.dark-mode body,
+.dark-mode #app,
 .dark-mode .main-content-wrapper {
-    background-color: var(--bg-main);
+  background-color: var(--bg-main);
+  color: var(--ink-primary);
 }
 
-.dark-mode main {
-    background-color: var(--bg-main);
-}
-
-.dark-mode .cat-card,
-.dark-mode .donation-card,
-.dark-mode .reminder-card,
-.dark-mode .activity-card,
-.dark-mode .payment-section,
-.dark-mode .donation-detail-card,
-.dark-mode .donor-list,
-.dark-mode .leaderboard-table-wrapper,
-.dark-mode .top-user-card {
-    background-color: #1F2937;
-    border-color: var(--border-color);
-}
-
-.dark-mode .bell-dropdown {
-    background-color: #1F2937;
-    border-color: var(--border-color);
-}
-
-.dark-mode .bell-dropdown-header {
-    background-color: #1E3A8A;
-}
-
-.dark-mode .reminder-notification-item {
-    background-color: #111827;
-    border-color: var(--border-color);
-}
-
-.dark-mode .reminder-notification-item:hover {
-    background-color: #1E3A8A;
-}
-
-.dark-mode .leaderboard-table th {
-    background-color: var(--secondary-color);
-}
-
-.dark-mode .leaderboard-table td {
-    background-color: #1F2937;
-}
-
-.dark-mode .donor-item {
-    background-color: #111827;
-    border-color: var(--border-color);
-}
-
-.dark-mode .cat-identity-card {
-    background-color: var(--yellow-color);
-    color: var(--text-dark);
-}
-
-.dark-mode input,
-.dark-mode textarea,
-.dark-mode select {
-    background-color: #111827;
-    border-color: var(--border-color);
-    color: var(--text-dark);
-}
-
-.dark-mode .search-bar input,
-.dark-mode .donation-search-bar input {
-    background-color: #111827;
-    border-color: var(--border-color);
-    color: var(--text-dark);
-}
-
-.dark-mode .filter-panel {
-    background-color: #1F2937;
-    border-color: var(--border-color);
-}
-
-.dark-mode .modal-content {
-    background-color: #1F2937;
-    border-color: var(--border-color);
-}
-
-.dark-mode .modal-header {
-    border-bottom-color: var(--border-color);
-}
-
-.dark-mode .form-group input,
-.dark-mode .form-group select {
-    background-color: #111827;
-    border-color: var(--border-color);
-    color: var(--text-dark);
-}
-
-.dark-mode .input-group {
-    background-color: #111827;
-    border-color: var(--border-color);
-}
-
-.dark-mode .input-group input {
-    background-color: transparent;
-    color: var(--text-dark);
-}
-
-.dark-mode .payment-method-option {
-    background-color: #111827;
-    border-color: var(--border-color);
-}
-
-/* Scrollbar untuk dark mode */
-.dark-mode ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-.dark-mode ::-webkit-scrollbar-track {
-    background: #111827;
-}
-
-.dark-mode ::-webkit-scrollbar-thumb {
-    background: #374151;
-    border-radius: 4px;
-}
-
-.dark-mode ::-webkit-scrollbar-thumb:hover {
-    background: #4B5563;
-}
-
-/* Dark mode untuk shelter */
+.dark-mode .sidebar,
+.dark-mode .header,
+.dark-mode .bell-dropdown,
+.dark-mode .modal-content,
+.dark-mode .filter-panel,
 .dark-mode .stat-card,
 .dark-mode .list-card,
 .dark-mode .adopsi-card,
 .dark-mode .donasi-card,
 .dark-mode .management-table {
-    background-color: #1F2937;
-    border-color: var(--border-color);
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
 }
 
-.dark-mode .management-table thead {
-    background-color: #111827;
+.dark-mode input,
+.dark-mode textarea,
+.dark-mode select {
+  background-color: var(--bg-surface-alt);
+  border-color: var(--border-subtle);
+  color: var(--ink-primary);
 }
 
-.dark-mode .management-table tbody tr:hover {
-    background-color: #111827;
+.dark-mode input::placeholder,
+.dark-mode textarea::placeholder {
+  color: var(--ink-muted);
 }
 
-.dark-mode .btn-secondary {
-    background-color: #374151;
-    color: var(--text-dark);
+.dark-mode ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
 
-.dark-mode .btn-secondary:hover {
-    background-color: #4B5563;
+.dark-mode ::-webkit-scrollbar-track {
+  background: var(--bg-main);
 }
 
+.dark-mode ::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}

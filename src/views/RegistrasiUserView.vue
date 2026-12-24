@@ -90,6 +90,12 @@
           <p class="register-link">
             Sudah punya akun? <router-link to="/login-user">Masuk</router-link>
           </p>
+          <p class="register-link">
+            Mengelola shelter? <router-link to="/register-shelter">Daftar sebagai Shelter</router-link>
+          </p>
+          <router-link to="/pilih-daftar" class="forgot-password">
+            <i class="fa-solid fa-arrow-left"></i> Pilih peran daftar lain
+          </router-link>
         </div>
       </div>
     </div>

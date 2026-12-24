@@ -1,44 +1,74 @@
 <script setup>
 import { useRouter } from 'vue-router'
-import cakar from '@/assets/images/landing/cakar.png'
 import kucing from '@/assets/images/landing/kucing.png'
+import cakar from '@/assets/images/landing/cakar.png'
 
 const router = useRouter()
-
-function goToLogin() {
-  router.push('/auth')
-}
-
-function goToRegister() {
-  router.push('/register-user')
-}
 </script>
 
 <template>
-  <section class="hero-section" id="beranda">
-    <div class="container hero-content">
-      <div class="hero-text">
-        <h1>
-          <span class="line1">AdoptMeow</span> <br />
-          <span class="line2">Temukan Rumah</span> <br />
-          <span class="line3">Selamatkan Nyawa</span>
+  <section class="am-hero" id="beranda">
+    <div class="am-container am-hero__grid">
+      <div class="am-hero__copy">
+        <span class="am-eyebrow">
+          <i class="fa-solid fa-heart"></i> Platform Peduli Kucing Terlantar
+        </span>
+        <h1 class="am-hero__title">
+          Temukan <span class="am-hero__highlight">rumah hangat</span> bagi setiap jiwa kecil yang menunggu.
         </h1>
-        <p>
-          AdoptMeow Hadir Untuk Memudahkan Siapa Saja Yang Ingin Mengadopsi Kucing Terlantar. Kami Juga Menghubungkan Relawan dan Komunitas Mereka Kepada Kucing-Kucing Terlantar Mereka Kembali Lewat Adopsi.
+        <p class="am-hero__sub">
+          AdoptMeow menghubungkan pelapor, shelter terverifikasi, dan calon adopter dalam satu tempat—dari penyelamatan hingga perawatan harian.
         </p>
-        <div class="hero-buttons">
-          <a href="#" @click.prevent="goToLogin" class="btn btn-primary">Mulai Beradopsi</a>
-          <a href="#" @click.prevent="goToRegister" class="btn btn-secondary">Bergabunglah</a>
+
+        <div class="am-hero__cta">
+          <button type="button" class="am-btn am-btn--primary am-btn--lg" @click="router.push('/auth')">
+            <i class="fa-solid fa-paw"></i> Mulai Adopsi
+          </button>
+          <button type="button" class="am-btn am-btn--outline am-btn--lg" @click="router.push('/lapor')">
+            <i class="fa-solid fa-flag"></i> Laporkan Kucing
+          </button>
+        </div>
+
+        <div class="am-hero__trust">
+          <div class="am-trust-item">
+            <strong class="tabular-nums">100%</strong>
+            <span>Gratis &amp; Transparan</span>
+          </div>
+          <div class="am-trust-sep" aria-hidden="true"></div>
+          <div class="am-trust-item">
+            <strong class="tabular-nums">Shelter</strong>
+            <span>Mitra Terverifikasi</span>
+          </div>
+          <div class="am-trust-sep" aria-hidden="true"></div>
+          <div class="am-trust-item">
+            <strong class="tabular-nums">1 Akun</strong>
+            <span>Adopsi, Lapor &amp; Rawat</span>
+          </div>
         </div>
       </div>
-      <div class="hero-image-container">
-        <img :src="cakar" alt="Dekorasi cakar kucing" class="paw-print-decor paw-1" />
-        <img :src="kucing" alt="Seekor kucing utama" class="main-cat" />
+
+      <div class="am-hero__visual">
+        <div class="am-hero__frame">
+          <img :src="kucing" alt="Kucing siap diadopsi di AdoptMeow" class="am-hero__cat" />
+        </div>
+        <img :src="cakar" alt="" aria-hidden="true" class="am-hero__paw" />
+
+        <div class="am-float-card am-float-card--top">
+          <span class="am-float-icon am-float-icon--sage"><i class="fa-solid fa-shield-heart"></i></span>
+          <div>
+            <strong>Shelter Terverifikasi</strong>
+            <small>Proses adopsi aman &amp; jelas</small>
+          </div>
+        </div>
+
+        <div class="am-float-card am-float-card--bottom">
+          <span class="am-float-icon am-float-icon--terra"><i class="fa-solid fa-house-chimney-window"></i></span>
+          <div>
+            <strong>Siap Menyambut Sahabat Baru</strong>
+            <small>Pantau status dari laporan hingga adopsi</small>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-</style>
-

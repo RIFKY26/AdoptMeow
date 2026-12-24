@@ -1,5 +1,5 @@
 import { supabase, unwrap } from '@/lib/supabase'
-import { imageUrl } from './storageService'
+import { imageUrl, avatarUrl } from './storageService'
 
 export const formatRupiah = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n || 0)
 
@@ -12,7 +12,7 @@ function toCampaign(d) {
     shelter: {
       name: d.shelter?.nama_shelter ?? 'Shelter',
       location: d.shelter?.lokasi ?? '-',
-      avatar: imageUrl(d.shelter?.foto, '/image/donasi/image.png'),
+      avatar: avatarUrl(d.shelter?.foto),
     },
     progress: Math.min(100, (d.terkumpul / d.target_donasi) * 100),
     terkumpulFormatted: formatRupiah(d.terkumpul),

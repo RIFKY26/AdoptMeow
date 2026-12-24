@@ -22,6 +22,36 @@ const router = createRouter({
       meta: { layout: 'auth', requiresAuth: false }
     },
     {
+      path: '/pilih-login',
+      redirect: '/auth'
+    },
+    {
+      path: '/login',
+      redirect: '/auth'
+    },
+    {
+      path: '/pilih-daftar',
+      name: 'pilih-daftar',
+      component: () => import('../views/auth/PilihDaftarView.vue'),
+      meta: { layout: 'auth', requiresAuth: false }
+    },
+    {
+      path: '/shelter-menunggu',
+      name: 'shelter-menunggu',
+      component: () => import('../views/shelter/ShelterMenungguView.vue'),
+      meta: { layout: 'standalone', requiresAuth: true }
+    },
+    {
+      path: '/shelter-pending',
+      redirect: '/shelter-menunggu'
+    },
+    {
+      path: '/admin',
+      name: 'admin-dashboard',
+      component: () => import('../views/admin/AdminDashboardView.vue'),
+      meta: { requiresAuth: true, adminOnly: true }
+    },
+    {
       path: '/login-user',
       name: 'login-user',
       component: () => import('../views/LoginUserView.vue'),
@@ -32,6 +62,12 @@ const router = createRouter({
       name: 'login-shelter',
       component: () => import('../views/auth/LoginShelterView.vue'),
       meta: { layout: 'auth' }
+    },
+    {
+      path: '/login-admin',
+      name: 'login-admin',
+      component: () => import('../views/auth/LoginAdminView.vue'),
+      meta: { layout: 'auth', requiresAuth: false }
     },
     {
       path: '/register-user',
@@ -102,17 +138,21 @@ const router = createRouter({
       component: () => import('../views/FormLaporView.vue'),
       meta: { requiresAuth: true }
     },
+    {
+      path: '/beranda',
+      redirect: '/app/home'
+    },
     { 
       path: '/peringkat', 
       name: 'peringkat', 
       component: () => import('../views/PeringkatView.vue'),
-      meta: { requiresAuth: true }
+      meta: { requiresAuth: true, adopterOnly: true }
     },
     { 
       path: '/rawat-kucing', 
       name: 'rawat-kucing', 
       component: () => import('../views/RawatKucingView.vue'),
-      meta: { requiresAuth: true }
+      meta: { requiresAuth: true, adopterOnly: true }
     },
     { 
       path: '/profil', 
@@ -139,15 +179,38 @@ const router = createRouter({
 
 // Route guard. Keamanan data tetap ditegakkan oleh RLS di Supabase.
 // Rute khusus shelter cukup diberi meta: { requiresAuth: true, role: 'shelter' }
-const guestOnly = ['pilih-login', 'login-user', 'login-shelter', 'register-user', 'register-shelter']
+const guestOnly = ['pilih-login', 'pilih-daftar', 'login-user', 'login-shelter', 'login-admin', 'register-user', 'register-shelter']
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
   await auth.init()
 
-  if (to.meta.requiresAuth && !auth.isLoggedIn) return { path: '/auth', query: { redirect: to.fullPath } }
-  if (to.meta.role && auth.userRole !== to.meta.role) return '/app/home'
-  if (guestOnly.includes(to.name) && auth.isLoggedIn) return '/app/home'
+  if (to.meta.requiresAuth && !auth.isLoggedIn) {
+    return { path: '/auth', query: { redirect: to.fullPath } }
+  }
+
+  if (auth.isLoggedIn) {
+    if (auth.isAdmin) {
+      if (guestOnly.includes(to.name) || to.name === 'shelter-menunggu') return '/admin'
+      return
+    }
+
+    if (to.meta.adminOnly) {
+      if (auth.isPendingShelter || auth.isRejectedShelter) return '/shelter-menunggu'
+      return '/app/home'
+    }
+
+    if (auth.isPendingShelter || auth.isRejectedShelter) {
+      if (to.name !== 'shelter-menunggu') return '/shelter-menunggu'
+      return
+    }
+
+    if (to.name === 'shelter-menunggu' && auth.isVerifiedShelter) return '/app/home'
+    if (to.name === 'shelter-menunggu' && !auth.isPendingShelter && !auth.isRejectedShelter) return '/app/home'
+    if (to.meta.role && auth.userRole !== to.meta.role) return '/app/home'
+    if (to.meta.adopterOnly && auth.isVerifiedShelter) return '/app/home'
+    if (guestOnly.includes(to.name)) return '/app/home'
+  }
 })
 
 export default router

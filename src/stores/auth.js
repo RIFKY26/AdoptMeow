@@ -3,25 +3,71 @@ import { defineStore } from 'pinia'
 import { supabase, configError } from '@/lib/supabase'
 import * as authService from '@/services/authService'
 import { getProfile } from '@/services/profilService'
+import { avatarUrl } from '@/services/storageService'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
   const profile = ref(null)
+  const shelterInfo = ref(null)
   let initPromise = null
 
   const isLoggedIn = computed(() => !!user.value)
   const userRole = computed(() => profile.value?.role ?? null)
-  const isAdopter = computed(() => userRole.value === 'adopter')
-  const isShelter = computed(() => userRole.value === 'shelter')
-  const displayName = computed(() => profile.value?.nama || user.value?.email || '')
+  const isAdmin = computed(() => userRole.value === 'admin')
+  const isVerifiedShelter = computed(
+    () => userRole.value === 'shelter' && shelterInfo.value?.terverifikasi === true,
+  )
+  const isPendingShelter = computed(
+    () =>
+      !isAdmin.value &&
+      !!shelterInfo.value &&
+      shelterInfo.value.terverifikasi === false &&
+      shelterInfo.value.status_verifikasi !== 'ditolak',
+  )
+  const isRejectedShelter = computed(
+    () =>
+      !isAdmin.value &&
+      !!shelterInfo.value &&
+      shelterInfo.value.terverifikasi === false &&
+      shelterInfo.value.status_verifikasi === 'ditolak',
+  )
+  const hasSubmittedShelterProof = computed(() =>
+    Boolean(
+      shelterInfo.value?.submitted_at ||
+        (shelterInfo.value?.foto_bukti && shelterInfo.value?.link_sosmed),
+    ),
+  )
+  const isAdopter = computed(
+    () =>
+      userRole.value === 'adopter' &&
+      !isPendingShelter.value &&
+      !isRejectedShelter.value,
+  )
+  const isShelter = computed(() => isVerifiedShelter.value)
+  const displayName = computed(
+    () => shelterInfo.value?.nama_shelter || profile.value?.nama || user.value?.email || '',
+  )
+  const userAvatar = computed(() =>
+    avatarUrl(isVerifiedShelter.value ? shelterInfo.value?.foto : profile.value?.foto),
+  )
 
   async function refreshProfile() {
-    if (!user.value) return (profile.value = null)
+    if (!user.value) {
+      profile.value = null
+      shelterInfo.value = null
+      return
+    }
     try {
-      profile.value = await getProfile(user.value.id)
+      const [prof, shRes] = await Promise.all([
+        getProfile(user.value.id),
+        supabase.from('shelter').select('*').eq('id_user', user.value.id).maybeSingle(),
+      ])
+      profile.value = prof
+      shelterInfo.value = shRes.error ? null : shRes.data
     } catch (err) {
       console.error('Gagal memuat profil:', err.message)
       profile.value = null
+      shelterInfo.value = null
     }
   }
 
@@ -59,5 +105,25 @@ export const useAuthStore = defineStore('auth', () => {
     await setSession(null)
   }
 
-  return { user, profile, userRole, isLoggedIn, isAdopter, isShelter, displayName, init, login, register, logout, refreshProfile }
+  return {
+    user,
+    profile,
+    shelterInfo,
+    userRole,
+    isLoggedIn,
+    isAdmin,
+    isAdopter,
+    isShelter,
+    isVerifiedShelter,
+    isPendingShelter,
+    isRejectedShelter,
+    hasSubmittedShelterProof,
+    displayName,
+    userAvatar,
+    init,
+    login,
+    register,
+    logout,
+    refreshProfile,
+  }
 })

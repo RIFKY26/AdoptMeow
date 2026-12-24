@@ -1,114 +1,95 @@
 /* ================================== */
-/* == MAIN CONTENT LAYOUT            == */
+/* == MAIN CONTENT LAYOUT          == */
 /* ================================== */
 
 .main-content-wrapper {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    overflow-y: auto;
-    overflow-x: hidden;
-    transition: all 0.3s ease-in-out;
-    margin-left: 240px;
-    background-color: var(--bg-main);
-    width: calc(100vw - 240px);
-    max-width: calc(100vw - 240px);
-    box-sizing: border-box;
-    position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-width: 0;
+  overflow-x: hidden;
+  transition: margin-left var(--transition-base), width var(--transition-base);
+  margin-left: var(--sidebar-width);
+  background-color: var(--bg-main);
+  width: calc(100% - var(--sidebar-width));
+  box-sizing: border-box;
+  position: relative;
 }
 
 .main-content-wrapper.full-width {
-    margin-left: 0;
-    width: 100vw;
-    max-width: 100vw;
+  margin-left: 0;
+  width: 100%;
 }
 
-/* Konten Utama (Berlaku untuk semua halaman) */
+/* Primary page surface */
 main {
-    padding: 30px;
-    background-color: var(--white);
-    border-radius: 12px;
-    box-shadow: var(--shadow);
-    margin: 20px;
-    width: calc(100% - 40px);
-    max-width: calc(100% - 40px);
-    box-sizing: border-box;
-    min-width: 0;
-    flex: 1 1 auto;
-}
-
-/* Pastikan container utama di dalam main menggunakan full width */
-main > * {
-    max-width: 100% !important;
-    width: 100% !important;
-    box-sizing: border-box;
-}
-
-/* Exception untuk elemen yang memang perlu lebih kecil */
-main > .main-header {
-    width: auto !important;
-    max-width: 100% !important;
-}
-
-/* Pastikan semua grid dan container menggunakan full width */
-main > .profile-container,
-main > .donation-grid,
-main > .report-grid,
-main > .leaderboard-top3,
-main > .leaderboard-table-wrapper,
-main > .adopsi-grid,
-main > .donation-search-bar,
-main > .lapor-controls {
-    max-width: 100% !important;
-    width: 100% !important;
+  padding: 28px clamp(16px, 3vw, 36px) 44px;
+  background-color: transparent;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1280px;
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .main-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding-top: 4px;
 }
 
 .main-header h1 {
-    font-size: 28px;
-    font-weight: 600;
-    color: var(--text-dark);
-    margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.4vw, 2rem);
+  font-weight: 800;
+  color: var(--ink-primary);
+  margin: 0;
+  line-height: 1.2;
 }
 
 .main-header .breadcrumb {
-    color: var(--text-light);
-    font-size: 14px;
-    font-weight: 400;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-/* Responsivitas mobile (375px - 430px / tablet kecil) */
+/* Shared state messages */
+.state-msg {
+  padding: 20px;
+  text-align: center;
+  color: var(--ink-secondary);
+  font-size: 14px;
+}
+
+.state-msg.error {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border-radius: var(--radius-md);
+}
+
+/* Responsive mobile */
 @media (max-width: 768px) {
-    .main-content-wrapper {
-        margin-left: 0;
-        width: 100%;
-        max-width: 100%;
-    }
+  .main-content-wrapper {
+    margin-left: 0;
+    width: 100%;
+  }
 
-    main {
-        padding: 16px;
-        margin: 12px;
-        width: calc(100% - 24px);
-        max-width: calc(100% - 24px);
-        border-radius: 10px;
-    }
+  main {
+    padding: 18px 16px 36px;
+  }
 
-    .main-header {
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 16px;
-    }
-
-    .main-header h1 {
-        font-size: 22px;
-    }
+  .main-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
 }
-
-
